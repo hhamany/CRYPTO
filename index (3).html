@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cryptography — Complete Study Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --bg2: #151719;
+    --bg3: #1c1f23;
+    --border: #2a2d32;
+    --border2: #353a41;
+    --text: #e8eaed;
+    --text2: #9aa0ab;
+    --text3: #6b717c;
+    --accent: #4f9cf9;
+    --accent2: #7bc8a4;
+    --accent3: #f5a623;
+    --accent4: #e05c5c;
+    --accent5: #b07fe6;
+    --gold: #f5c842;
+    --font-body: 'Source Serif 4', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-display: 'Playfair Display', Georgia, serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(14,15,17,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    height: 52px;
+    overflow-x: auto;
+  }
+  nav a {
+    color: var(--text2);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0 16px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  nav a:hover { color: var(--text); border-color: var(--border2); }
+  nav a.active { color: var(--accent); border-color: var(--accent); }
+  nav .logo {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--text);
+    margin-right: 8px;
+    white-space: nowrap;
+    border: none;
+    padding-left: 0;
+    padding-right: 20px;
+    border-right: 1px solid var(--border);
+    cursor: default;
+  }
+  nav .logo:hover { border-color: var(--border); color: var(--text); border-bottom-color: transparent; }
+
+  /* HERO */
+  .hero {
+    padding: 80px 24px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(79,156,249,0.1);
+    border: 1px solid rgba(79,156,249,0.25);
+    padding: 4px 14px;
+    border-radius: 100px;
+    display: inline-block;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 17px;
+    color: var(--text2);
+    max-width: 600px;
+    margin: 0 auto 36px;
+  }
+  .hero-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .hero-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: left;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.15s;
+    cursor: pointer;
+    display: block;
+  }
+  .hero-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .hero-card .ch-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .hero-card h3 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .hero-card p { font-size: 12px; color: var(--text3); line-height: 1.5; }
+  .hero-card .tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* SECTIONS */
+  .section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 24px;
+    border-top: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .ch-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+  .section h2 {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3.5vw, 32px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  /* CONTENT BLOCKS */
+  .lead {
+    font-size: 17px;
+    color: var(--text2);
+    border-left: 3px solid var(--border2);
+    padding-left: 18px;
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+  h3.sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin: 40px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  p.body { color: var(--text2); margin-bottom: 14px; font-size: 15.5px; }
+  strong.hl { color: var(--text); font-weight: 600; }
+
+  /* CARDS GRID */
+  .cards { display: grid; gap: 14px; margin-bottom: 32px; }
+  .cards.cols-2 { grid-template-columns: 1fr 1fr; }
+  .cards.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  @media(max-width:620px) { .cards.cols-2, .cards.cols-3 { grid-template-columns: 1fr; } .hero-cards { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card .card-icon {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+  .card h4 {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .card p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+  .card.accent-blue { border-left: 3px solid var(--accent); }
+  .card.accent-green { border-left: 3px solid var(--accent2); }
+  .card.accent-amber { border-left: 3px solid var(--accent3); }
+  .card.accent-red { border-left: 3px solid var(--accent4); }
+  .card.accent-purple { border-left: 3px solid var(--accent5); }
+
+  /* FORMULA BLOCKS */
+  .formula {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--gold);
+    margin: 16px 0 24px;
+    overflow-x: auto;
+  }
+  .formula .comment { color: var(--text3); font-style: italic; }
+  .formula .var { color: var(--accent); }
+  .formula .op { color: var(--accent3); }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x: auto; margin: 16px 0 28px; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead tr { background: var(--bg3); }
+  th {
+    padding: 10px 14px;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    color: var(--text2);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td .badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .badge-secure { background: rgba(123,200,164,0.15); color: var(--accent2); }
+  .badge-broken { background: rgba(224,92,92,0.15); color: var(--accent4); }
+  .badge-warn   { background: rgba(245,166,35,0.15); color: var(--accent3); }
+
+  /* DIAGRAM CONTAINERS */
+  .diagram-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+  .diagram-box svg { display: block; margin: 0 auto; }
+  .diagram-box .caption {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  /* INTERACTIVE */
+  .interactive-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+  }
+  .interactive-wrap h4 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .input-row label { font-size: 13px; color: var(--text2); font-family: var(--font-mono); min-width: 60px; }
+  .input-row input[type=number], .input-row input[type=text] {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    padding: 6px 12px;
+    width: 100px;
+    outline: none;
+  }
+  .input-row input:focus { border-color: var(--accent); }
+  .calc-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .calc-btn:hover { opacity: 0.85; }
+  .result-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--gold);
+    margin-top: 12px;
+    min-height: 44px;
+  }
+  .result-step { color: var(--text3); font-size: 12px; margin-top: 4px; }
+
+  /* STEPS */
+  .steps { list-style: none; padding: 0; margin: 16px 0 28px; }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .step-num {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .step-content { flex: 1; }
+  .step-title { font-size: 14px; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+  .step-desc { font-size: 13.5px; color: var(--text2); line-height: 1.6; }
+
+  /* CALLOUT */
+  .callout {
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 20px 0;
+    display: flex;
+    gap: 12px;
+    font-size: 14.5px;
+  }
+  .callout.warn { background: rgba(245,166,35,0.07); border: 1px solid rgba(245,166,35,0.2); color: #d4a041; }
+  .callout.info { background: rgba(79,156,249,0.07); border: 1px solid rgba(79,156,249,0.2); color: #5b96d4; }
+  .callout.danger { background: rgba(224,92,92,0.07); border: 1px solid rgba(224,92,92,0.2); color: var(--accent4); }
+  .callout.success { background: rgba(123,200,164,0.07); border: 1px solid rgba(123,200,164,0.2); color: var(--accent2); }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* FOOTNOTE / LESSONS */
+  .lessons-list { list-style: none; padding: 0; }
+  .lessons-list li {
+    padding: 12px 0 12px 20px;
+    border-left: 2px solid var(--border);
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: var(--text2);
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .lessons-list li:hover { border-color: var(--accent2); color: var(--text); }
+  .lessons-list li::before {
+    content: '→';
+    position: absolute;
+    left: -10px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    top: 14px;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+  }
+
+  /* SCROLL ANIMATIONS */
+  .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.5s; }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  /* HASH DEMO */
+  .hash-demo-output {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .hash-demo-output .hash-val { color: var(--accent2); word-break: break-all; }
+  .hash-demo-output .hash-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .hash-demo-output .changed { color: var(--accent3); }
+  textarea.hash-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    resize: vertical;
+    min-height: 72px;
+    outline: none;
+    line-height: 1.5;
+  }
+  textarea.hash-input:focus { border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <span class="logo">Cryptography</span>
+  <a href="#rsa" id="nav-rsa">Ch.7 — RSA</a>
+  <a href="#sigs" id="nav-sigs">Ch.10 — Digital Signatures</a>
+  <a href="#hash" id="nav-hash">Ch.11 — Hash Functions</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">NMU · Dr. Ibrahim Attiya · 2026</div>
+  <h1>Public-Key <span>Cryptography</span><br>Complete Study Notes</h1>
+  <p>Comprehensive notes covering RSA, Digital Signatures, and Hash Functions — with diagrams, worked examples, and interactive calculators.</p>
+  <div class="hero-cards">
+    <a class="hero-card" href="#rsa">
+      <div class="ch-num">Chapter 7</div>
+      <h3>The RSA Cryptosystem</h3>
+      <p>Asymmetric encryption, key generation, modular exponentiation.</p>
+      <span class="tag" style="background:rgba(79,156,249,0.12);color:var(--accent)">Encryption</span>
+    </a>
+    <a class="hero-card" href="#sigs">
+      <div class="ch-num">Chapter 10</div>
+      <h3>Digital Signatures</h3>
+      <p>RSA & DSA signing, non-repudiation, verification protocols.</p>
+      <span class="tag" style="background:rgba(123,200,164,0.12);color:var(--accent2)">Authentication</span>
+    </a>
+    <a class="hero-card" href="#hash">
+      <div class="ch-num">Chapter 11</div>
+      <h3>Hash Functions</h3>
+      <p>SHA families, collision resistance, Merkle-Damgård construction.</p>
+      <span class="tag" style="background:rgba(181,127,230,0.12);color:var(--accent5)">Integrity</span>
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  CHAPTER 7 — RSA                            -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="rsa">
+  <div class="section-header">
+    <span class="ch-label">Chapter 7</span>
+    <h2>The RSA Cryptosystem</h2>
+  </div>
+
+  <p class="lead">RSA (Rivest–Shamir–Adleman, 1977) is the most widely used asymmetric cryptosystem. Its security rests on the hardness of factoring large integers. It is used primarily for key transport and digital signatures, not bulk encryption.</p>
+
+  <h3 class="sub">Why Asymmetric Cryptography?</h3>
+  <p class="body">Symmetric ciphers like AES are fast but require the two parties to share a secret key in advance. RSA solves the <strong class="hl">key distribution problem</strong>: anyone can encrypt using a public key, but only the holder of the corresponding private key can decrypt.</p>
+
+  <div class="cards cols-2 fade-in">
+    <div class="card accent-blue">
+      <div class="card-icon">🔓</div>
+      <h4>Public Key k<sub>pub</sub> = (n, e)</h4>
+      <p>Shared openly. Used by <em>anyone</em> to encrypt a message or verify a signature. The <em>encryption exponent</em> e can be a small integer (e.g. 65537).</p>
+    </div>
+    <div class="card accent-amber">
+      <div class="card-icon">🔒</div>
+      <h4>Private Key k<sub>pr</sub> = (d)</h4>
+      <p>Kept secret. Used <em>only by the owner</em> to decrypt ciphertexts or create signatures. The <em>decryption exponent</em> d has full modulus length.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">RSA — Encryption &amp; Decryption</h3>
+
+  <div class="diagram-box fade-in">
+    <svg width="100%" viewBox="0 0 820 200" role="img">
+      <title>RSA Encryption and Decryption Flow</title>
+      <desc>Shows plaintext x being encrypted with public key (n,e) to produce ciphertext y, then decrypted with private key d back to plaintext x.</desc>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9aa0ab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <!-- Plaintext box -->
+      <rect x="20" y="70" width="140" height="60" rx="8" fill="#1c1f23" stroke="#2a2d32" stroke-width="1"/>
+      <text x="90" y="97" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#9aa0ab">Plaintext</text>
+      <text x="90" y="116" text-anchor="middle" font-family="Playfair Display" font-size="18" fill="#e8eaed" font-weight="700">x</text>
+
+      <!-- Arrow + Encrypt label -->
+      <line x1="160" y1="100" x2="255" y2="100" stroke="#9aa0ab" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="185" y="55" width="90" height="30" rx="5" fill="#151719"/>
+      <text x="230" y="64" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">ENCRYPT</text>
+      <text x="230" y="77" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">y = xᵉ mod n</text>
+
+      <!-- Key pub label -->
+      <text x="230" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#f5a623">kpub = (n, e)</text>
+
+      <!-- Ciphertext -->
+      <rect x="255" y="70" width="140" height="60" rx="8" fill="#1c1f23" stroke="#353a41" stroke-width="1.5"/>
+      <text x="325" y="97" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#9aa0ab">Ciphertext</text>
+      <text x="325" y="116" text-anchor="middle" font-family="Playfair Display" font-size="18" fill="#e8eaed" font-weight="700">y</text>
+
+      <!-- Transmit arrow -->
+      <line x1="395" y1="100" x2="455" y2="100" stroke="#353a41" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+      <text x="425" y="93" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">Network</text>
+
+      <!-- Ciphertext received -->
+      <rect x="455" y="70" width="140" height="60" rx="8" fill="#1c1f23" stroke="#353a41" stroke-width="1.5"/>
+      <text x="525" y="97" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#9aa0ab">Ciphertext</text>
+      <text x="525" y="116" text-anchor="middle" font-family="Playfair Display" font-size="18" fill="#e8eaed" font-weight="700">y</text>
+
+      <!-- Arrow + Decrypt -->
+      <line x1="595" y1="100" x2="685" y2="100" stroke="#9aa0ab" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="615" y="55" width="90" height="30" rx="5" fill="#151719"/>
+      <text x="660" y="64" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#7bc8a4">DECRYPT</text>
+      <text x="660" y="77" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">x = yᵈ mod n</text>
+      <text x="660" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#f5a623">kpr = (d)</text>
+
+      <!-- Recovered plaintext -->
+      <rect x="685" y="70" width="120" height="60" rx="8" fill="#1c1f23" stroke="#2a2d32" stroke-width="1"/>
+      <text x="745" y="97" text-anchor="middle" font-family="IBM Plex Mono" font-size="12" fill="#9aa0ab">Plaintext</text>
+      <text x="745" y="116" text-anchor="middle" font-family="Playfair Display" font-size="18" fill="#e8eaed" font-weight="700">x</text>
+    </svg>
+    <div class="caption">RSA Encryption / Decryption — both operations are modular exponentiations.</div>
+  </div>
+
+  <div class="cards cols-2 fade-in">
+    <div class="card">
+      <h4>Encryption Formula</h4>
+      <div class="formula" style="margin:10px 0 0">y ≡ x<sup>e</sup> mod n</div>
+      <p style="font-size:13px">Raise plaintext x to power e modulo n. Anyone with the public key (n, e) can encrypt.</p>
+    </div>
+    <div class="card">
+      <h4>Decryption Formula</h4>
+      <div class="formula" style="margin:10px 0 0">x ≡ y<sup>d</sup> mod n</div>
+      <p style="font-size:13px">Raise ciphertext y to power d modulo n. Only the private key holder can decrypt.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">RSA Key Generation</h3>
+  <ul class="steps fade-in">
+    <li><div class="step-num">1</div><div class="step-content"><div class="step-title">Choose two large primes p and q</div><div class="step-desc">Both primes must be large — at least 512 bits each for a 1024-bit RSA key. They must be chosen randomly and kept secret.</div></div></li>
+    <li><div class="step-num">2</div><div class="step-content"><div class="step-title">Compute n = p · q (the modulus)</div><div class="step-desc">n is public. Its size (1024, 2048, or 4096 bits) determines the security level. Factoring n to recover p and q is the hard problem.</div></div></li>
+    <li><div class="step-num">3</div><div class="step-content"><div class="step-title">Compute Φ(n) = (p−1)(q−1)</div><div class="step-desc">Euler's totient of n. This value must remain secret — knowledge of it allows computing the private key.</div></div></li>
+    <li><div class="step-num">4</div><div class="step-content"><div class="step-title">Choose public exponent e such that gcd(e, Φ(n)) = 1</div><div class="step-desc">e must be coprime to Φ(n). Common choices: 3, 17, or 65537 (= 2¹⁶ + 1). Smaller e = faster encryption/verification.</div></div></li>
+    <li><div class="step-num">5</div><div class="step-content"><div class="step-title">Compute private key d ≡ e⁻¹ mod Φ(n)</div><div class="step-desc">d is the modular inverse of e. Computed using the Extended Euclidean Algorithm. Keep d completely secret.</div></div></li>
+  </ul>
+
+  <div class="callout info fade-in">
+    <span class="callout-icon">💡</span>
+    <div>The condition gcd(e, Φ(n)) = 1 guarantees that e has a modular inverse, so a valid private key d always exists. The relationship d · e ≡ 1 mod Φ(n) is the mathematical heart of RSA.</div>
+  </div>
+
+  <!-- Interactive RSA Calculator -->
+  <h3 class="sub">Interactive RSA Calculator</h3>
+  <div class="interactive-wrap fade-in">
+    <h4>🔢 RSA with small numbers — step-by-step</h4>
+    <div class="input-row">
+      <label>p =</label>
+      <input type="number" id="rsa-p" value="3" min="2" max="97">
+      <label>q =</label>
+      <input type="number" id="rsa-q" value="11" min="2" max="97">
+      <label>e =</label>
+      <input type="number" id="rsa-e" value="3" min="2" max="100">
+      <label>x =</label>
+      <input type="number" id="rsa-x" value="4" min="0" max="999">
+      <button class="calc-btn" onclick="calcRSA()">Calculate ↗</button>
+    </div>
+    <div class="result-box" id="rsa-result">Enter values above and click Calculate.</div>
+  </div>
+
+  <h3 class="sub">Fast Exponentiation — Square-and-Multiply</h3>
+  <p class="body">RSA uses very large exponents (1024+ bits). Naive exponentiation is impossible (2¹⁰²⁴ ≈ 10³⁰⁰ multiplications). The <strong class="hl">square-and-multiply algorithm</strong> reduces this to about 1.5·t operations for a t-bit exponent.</p>
+
+  <div class="diagram-box fade-in">
+    <svg width="100%" viewBox="0 0 820 220" role="img">
+      <title>Square-and-Multiply Algorithm</title>
+      <desc>Shows how to compute x to the power 26 using the square-and-multiply method in 6 steps instead of 25.</desc>
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9aa0ab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <!-- Title -->
+      <text x="410" y="26" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#6b717c" letter-spacing="1">Computing x²⁶ — binary exponent: 11010₂</text>
+
+      <!-- Step boxes: x, x², x³, x⁶, x¹², x¹³, x²⁶ -->
+      <!-- x -->
+      <rect x="20" y="50" width="70" height="50" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="55" y="72" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#9aa0ab">start</text>
+      <text x="55" y="88" text-anchor="middle" font-family="Playfair Display" font-size="16" fill="#e8eaed">x</text>
+
+      <line x1="90" y1="75" x2="130" y2="75" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr2)"/>
+      <text x="110" y="67" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">SQ</text>
+      <text x="110" y="90" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">bit=1</text>
+
+      <!-- x² -->
+      <rect x="130" y="50" width="70" height="50" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="165" y="88" text-anchor="middle" font-family="Playfair Display" font-size="16" fill="#e8eaed">x²</text>
+      <line x1="200" y1="75" x2="240" y2="75" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr2)"/>
+      <text x="220" y="67" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">SQ</text>
+      <text x="220" y="90" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#f5a623">+MUL</text>
+      <text x="220" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">bit=1</text>
+
+      <!-- x³ -->
+      <rect x="240" y="50" width="70" height="50" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="275" y="88" text-anchor="middle" font-family="Playfair Display" font-size="16" fill="#e8eaed">x³</text>
+      <line x1="310" y1="75" x2="350" y2="75" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr2)"/>
+      <text x="330" y="67" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">SQ</text>
+      <text x="330" y="90" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">bit=0</text>
+
+      <!-- x⁶ -->
+      <rect x="350" y="50" width="70" height="50" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="385" y="88" text-anchor="middle" font-family="Playfair Display" font-size="16" fill="#e8eaed">x⁶</text>
+      <line x1="420" y1="75" x2="460" y2="75" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr2)"/>
+      <text x="440" y="67" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">SQ</text>
+      <text x="440" y="90" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">bit=1</text>
+
+      <!-- x¹² -->
+      <rect x="460" y="50" width="70" height="50" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="495" y="88" text-anchor="middle" font-family="Playfair Display" font-size="16" fill="#e8eaed">x¹²</text>
+      <line x1="530" y1="75" x2="570" y2="75" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr2)"/>
+      <text x="550" y="67" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">SQ</text>
+      <text x="550" y="90" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#f5a623">+MUL</text>
+      <text x="550" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">bit=1</text>
+
+      <!-- x¹³ -->
+      <rect x="570" y="50" width="70" height="50" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="605" y="88" text-anchor="middle" font-family="Playfair Display" font-size="16" fill="#e8eaed">x¹³</text>
+      <line x1="640" y1="75" x2="680" y2="75" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr2)"/>
+      <text x="660" y="67" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">SQ</text>
+      <text x="660" y="90" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">bit=0</text>
+
+      <!-- x²⁶ -->
+      <rect x="680" y="50" width="120" height="50" rx="6" fill="#151719" stroke="#4f9cf9" stroke-width="1.5"/>
+      <text x="740" y="72" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#4f9cf9">RESULT</text>
+      <text x="740" y="88" text-anchor="middle" font-family="Playfair Display" font-size="16" fill="#e8eaed">x²⁶</text>
+
+      <!-- Comparison rows -->
+      <text x="20" y="145" font-family="IBM Plex Mono" font-size="11" fill="#e05c5c">Naive method:   25 multiplications for x²⁶</text>
+      <text x="20" y="165" font-family="IBM Plex Mono" font-size="11" fill="#7bc8a4">Square-and-multiply:  6 operations (4 SQ + 2 MUL)</text>
+      <text x="20" y="188" font-family="IBM Plex Mono" font-size="11" fill="#6b717c">For 1024-bit exponent:  ~10³⁰⁰ naive  vs  ~1536 with S&amp;M</text>
+    </svg>
+    <div class="caption">Square-and-multiply computes x²⁶ in 6 steps by reading binary 11010 from left to right.</div>
+  </div>
+
+  <h3 class="sub">Security &amp; Recommended Key Sizes</h3>
+  <div class="tbl-wrap fade-in">
+    <table>
+      <thead><tr><th>Modulus Size (bits)</th><th>Security Level</th><th>Recommendation</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>512</td><td>~56-bit</td><td>Broken — factored in hours</td><td><span class="badge badge-broken">Broken</span></td></tr>
+        <tr><td>1024</td><td>~80-bit</td><td>Near end-of-life; avoid for new systems</td><td><span class="badge badge-warn">Weak</span></td></tr>
+        <tr><td>2048</td><td>~112-bit</td><td>Current standard; acceptable till ~2030</td><td><span class="badge badge-secure">OK</span></td></tr>
+        <tr><td>3072 / 4096</td><td>~128-bit</td><td>Long-term security; use against nation-states</td><td><span class="badge badge-secure">Secure</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout danger fade-in">
+    <span class="callout-icon">⚠️</span>
+    <div><strong>Quantum threat:</strong> RSA (along with ECC and discrete-logarithm schemes) will become insecure if large-scale quantum computers are built. Post-quantum cryptography standards (NIST PQC) are being finalised to replace them.</div>
+  </div>
+
+  <h3 class="sub">Lessons Learned — RSA</h3>
+  <ul class="lessons-list fade-in">
+    <li>RSA is one of three public-key families in use today (with elliptic-curve and discrete-log schemes).</li>
+    <li>Primarily used for key transport (encrypting a symmetric session key) and digital signatures.</li>
+    <li>The public exponent e can be small (e.g. 65537); the private exponent d must be full-length.</li>
+    <li>Encryption with a small e is far faster than decryption; RSA signature verification is fast.</li>
+    <li>1024-bit moduli are approaching the boundary of academic factorization — use 2048+ bits.</li>
+    <li>RSA is orders of magnitude slower than AES for bulk data; always combine with a symmetric cipher.</li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  CHAPTER 10 — DIGITAL SIGNATURES            -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="sigs">
+  <div class="section-header">
+    <span class="ch-label">Chapter 10</span>
+    <h2>Digital Signatures</h2>
+  </div>
+
+  <p class="lead">A digital signature is a mathematical scheme that proves the authenticity and integrity of a message. Unlike encryption, signing does not hide the content — it proves who created it and that it has not been tampered with.</p>
+
+  <h3 class="sub">Security Services</h3>
+  <div class="cards cols-3 fade-in">
+    <div class="card accent-blue">
+      <h4>Message Authentication</h4>
+      <p>Proves the message genuinely came from the claimed sender (data origin authentication).</p>
+    </div>
+    <div class="card accent-green">
+      <h4>Integrity</h4>
+      <p>Any modification to the message after signing will cause verification to fail — even a single bit change.</p>
+    </div>
+    <div class="card accent-purple">
+      <h4>Non-repudiation</h4>
+      <p>The signer cannot later deny having signed — only they hold the private key used to generate the signature.</p>
+    </div>
+    <div class="card accent-amber">
+      <h4>Confidentiality</h4>
+      <p>Optional — signing alone doesn't hide the message. Combine with encryption for both properties.</p>
+    </div>
+    <div class="card">
+      <h4>Access Control</h4>
+      <p>Restrict access to privileged entities based on authenticated identity.</p>
+    </div>
+    <div class="card">
+      <h4>Availability</h4>
+      <p>Assures that the electronic system remains reliably available to authorized users.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">How Digital Signatures Work</h3>
+  <div class="diagram-box fade-in">
+    <svg width="100%" viewBox="0 0 820 280" role="img">
+      <title>Digital Signature Protocol</title>
+      <desc>Bob signs a message with his private key, sends it to Alice, who verifies with Bob's public key.</desc>
+      <defs>
+        <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9aa0ab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Bob side -->
+      <rect x="490" y="20" width="310" height="240" rx="10" fill="none" stroke="#2a2d32" stroke-dasharray="6 3"/>
+      <text x="645" y="44" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#6b717c">BOB (Signer)</text>
+
+      <!-- Message x -->
+      <rect x="510" y="60" width="100" height="40" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="560" y="83" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e8eaed">Message x</text>
+
+      <!-- Private key -->
+      <rect x="660" y="60" width="120" height="40" rx="6" fill="#1c1f23" stroke="#f5a623" stroke-width="1.2"/>
+      <text x="720" y="79" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#f5a623">k_pr (private key)</text>
+
+      <!-- Arrow to sig box -->
+      <line x1="560" y1="100" x2="560" y2="138" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr3)"/>
+      <line x1="720" y1="100" x2="610" y2="138" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr3)"/>
+
+      <!-- Sig box -->
+      <rect x="510" y="138" width="140" height="50" rx="6" fill="#151719" stroke="#4f9cf9" stroke-width="1.2"/>
+      <text x="580" y="158" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#4f9cf9">sig()</text>
+      <text x="580" y="174" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9aa0ab">s = sig_kpr(x) = xᵈ mod n</text>
+
+      <!-- Signature output -->
+      <line x1="580" y1="188" x2="580" y2="218" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr3)"/>
+      <rect x="510" y="218" width="140" height="36" rx="6" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="580" y="240" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e8eaed">Signature s</text>
+
+      <!-- Alice side -->
+      <rect x="20" y="20" width="310" height="240" rx="10" fill="none" stroke="#2a2d32" stroke-dasharray="6 3"/>
+      <text x="175" y="44" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#6b717c">ALICE (Verifier)</text>
+
+      <!-- Transmit arrow (x, s) -->
+      <line x1="510" y1="230" x2="350" y2="230" stroke="#353a41" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arr3)"/>
+      <text x="430" y="220" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">(x, s)</text>
+
+      <!-- Public key -->
+      <rect x="200" y="60" width="120" height="40" rx="6" fill="#1c1f23" stroke="#7bc8a4" stroke-width="1.2"/>
+      <text x="260" y="79" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#7bc8a4">k_pub = (n, e)</text>
+
+      <!-- Verify box -->
+      <rect x="100" y="138" width="150" height="50" rx="6" fill="#151719" stroke="#7bc8a4" stroke-width="1.2"/>
+      <text x="175" y="158" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#7bc8a4">ver()</text>
+      <text x="175" y="174" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9aa0ab">x' = sᵉ mod n == x?</text>
+
+      <line x1="260" y1="100" x2="220" y2="138" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr3)"/>
+      <line x1="175" y1="218" x2="175" y2="188" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr3)"/>
+
+      <!-- TRUE / FALSE -->
+      <rect x="60" y="218" width="80" height="36" rx="6" fill="#0d2b1a" stroke="#7bc8a4"/>
+      <text x="100" y="240" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#7bc8a4">TRUE ✓</text>
+      <rect x="160" y="218" width="80" height="36" rx="6" fill="#2b0d0d" stroke="#e05c5c"/>
+      <text x="200" y="240" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e05c5c">FALSE ✗</text>
+      <line x1="100" y1="218" x2="120" y2="188" stroke="#7bc8a4" stroke-width="0.8"/>
+      <line x1="200" y1="218" x2="180" y2="188" stroke="#e05c5c" stroke-width="0.8"/>
+    </svg>
+    <div class="caption">Basic Digital Signature Protocol — Bob signs with k_pr, Alice verifies with k_pub.</div>
+  </div>
+
+  <h3 class="sub">The RSA Signature Scheme</h3>
+  <p class="body">RSA signing uses the <strong class="hl">same key structure as RSA encryption, but in reverse</strong>: the private key is used to sign (analogous to "encrypting" with the private key) and the public key is used to verify.</p>
+
+  <div class="cards cols-2 fade-in">
+    <div class="card accent-amber">
+      <h4>Sign (Bob)</h4>
+      <div class="formula" style="margin:10px 0 0">s = sig<sub>kpr</sub>(x) = x<sup>d</sup> mod n</div>
+      <p style="font-size:13px">Bob "encrypts" message x with his private key d. Only Bob can produce this signature.</p>
+    </div>
+    <div class="card accent-green">
+      <h4>Verify (Alice)</h4>
+      <div class="formula" style="margin:10px 0 0">x' = ver<sub>kpub</sub>(s) = s<sup>e</sup> mod n<br>valid ⟺ x' ≡ x mod n</div>
+      <p style="font-size:13px">Alice "decrypts" with Bob's public key. If result matches the message, signature is valid.</p>
+    </div>
+  </div>
+
+  <!-- Interactive RSA Signature -->
+  <div class="interactive-wrap fade-in">
+    <h4>🔏 RSA Signature — worked example (Example 10.1)</h4>
+    <div class="input-row">
+      <label>p =</label>
+      <input type="number" id="sig-p" value="3" min="2" max="97">
+      <label>q =</label>
+      <input type="number" id="sig-q" value="11" min="2" max="97">
+      <label>e =</label>
+      <input type="number" id="sig-e" value="3" min="2" max="100">
+      <label>x =</label>
+      <input type="number" id="sig-x" value="4" min="0" max="999">
+      <button class="calc-btn" onclick="calcSig()">Sign & Verify ↗</button>
+    </div>
+    <div class="result-box" id="sig-result">Enter values and click Sign & Verify.</div>
+  </div>
+
+  <h3 class="sub">The Digital Signature Algorithm (DSA)</h3>
+  <p class="body">DSA is the U.S. government standard (NIST), based on the <strong class="hl">Elgamal signature scheme</strong> and the difficulty of computing discrete logarithms. It uses two cyclic groups: a large group Z*<sub>p</sub> and a small 160-bit subgroup, yielding shorter signatures than RSA.</p>
+
+  <div class="tbl-wrap fade-in">
+    <table>
+      <thead><tr><th>p (bits)</th><th>q (bits)</th><th>Signature size (bits)</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>1024</td><td>160</td><td>320</td><td>Legacy — matches SHA-1</td></tr>
+        <tr><td>2048</td><td>224</td><td>448</td><td>Current — matches SHA-224</td></tr>
+        <tr><td>3072</td><td>256</td><td>512</td><td>Long-term — matches SHA-256</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">DSA Key Generation</h3>
+  <ul class="steps fade-in">
+    <li><div class="step-num">1</div><div class="step-content"><div class="step-title">Generate a large prime p (1024–3072 bits)</div><div class="step-desc">The large modulus that defines the main group Z*<sub>p</sub>.</div></div></li>
+    <li><div class="step-num">2</div><div class="step-content"><div class="step-title">Find prime divisor q of p−1 (160–256 bits)</div><div class="step-desc">q defines the small subgroup. This is what allows short signatures.</div></div></li>
+    <li><div class="step-num">3</div><div class="step-content"><div class="step-title">Find generator α with ord(α) = q</div><div class="step-desc">α generates the q-element subgroup of Z*<sub>p</sub>.</div></div></li>
+    <li><div class="step-num">4</div><div class="step-content"><div class="step-title">Choose random private key d with 0 &lt; d &lt; q</div><div class="step-desc">This is the secret signing key.</div></div></li>
+    <li><div class="step-num">5</div><div class="step-content"><div class="step-title">Compute β ≡ α<sup>d</sup> mod p</div><div class="step-desc">β is part of the public key. k<sub>pub</sub> = (p, q, α, β), k<sub>pr</sub> = (d).</div></div></li>
+  </ul>
+
+  <h3 class="sub">DSA Signing &amp; Verification</h3>
+  <div class="cards cols-2 fade-in">
+    <div class="card accent-blue">
+      <h4>Sign — generate (r, s)</h4>
+      <ol style="padding-left:18px; font-size:13.5px; color:var(--text2); line-height:2;">
+        <li>Choose random ephemeral key k<sub>E</sub> with 0 &lt; k<sub>E</sub> &lt; q</li>
+        <li>r ≡ (α<sup>k_E</sup> mod p) mod q</li>
+        <li>s ≡ (SHA(x) + d·r) · k<sub>E</sub><sup>−1</sup> mod q</li>
+      </ol>
+      <p style="font-size:12px; margin-top:10px; color:var(--text3)">Signature = pair (r, s), each 160 bits → total 320 bits.</p>
+    </div>
+    <div class="card accent-green">
+      <h4>Verify</h4>
+      <ol style="padding-left:18px; font-size:13.5px; color:var(--text2); line-height:2;">
+        <li>w ≡ s<sup>−1</sup> mod q</li>
+        <li>u<sub>1</sub> ≡ w · SHA(x) mod q</li>
+        <li>u<sub>2</sub> ≡ w · r mod q</li>
+        <li>v ≡ (α<sup>u1</sup> · β<sup>u2</sup> mod p) mod q</li>
+        <li>Valid ⟺ v ≡ r mod q</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="callout warn fade-in">
+    <span class="callout-icon">⚡</span>
+    <div><strong>Critical:</strong> The ephemeral key k<sub>E</sub> must be random and unique for every signature. Reusing k<sub>E</sub> even once allows an attacker to recover the private key d — this is how the PlayStation 3 was cracked in 2010.</div>
+  </div>
+
+  <h3 class="sub">RSA vs DSA Comparison</h3>
+  <div class="tbl-wrap fade-in">
+    <table>
+      <thead><tr><th>Property</th><th>RSA Signatures</th><th>DSA</th></tr></thead>
+      <tbody>
+        <tr><td>Mathematical basis</td><td>Integer factorization</td><td>Discrete logarithm</td></tr>
+        <tr><td>Signature size (2048-bit)</td><td>2048 bits</td><td>320–512 bits ✓ smaller</td></tr>
+        <tr><td>Signing speed</td><td>Slow (large exponentiation)</td><td>Moderate</td></tr>
+        <tr><td>Verification speed</td><td>Fast (small e)</td><td>Slower than RSA ✗</td></tr>
+        <tr><td>Randomness required</td><td>No (deterministic)</td><td>Yes — k_E must be fresh</td></tr>
+        <tr><td>Standardization</td><td>Widely used (TLS, etc.)</td><td>U.S. government FIPS</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">Lessons Learned — Digital Signatures</h3>
+  <ul class="lessons-list fade-in">
+    <li>Digital signatures provide message integrity, message authentication, and non-repudiation.</li>
+    <li>RSA is currently the most widely used digital signature algorithm globally.</li>
+    <li>RSA verification is very fast because e can be chosen to be small (e.g. 65537).</li>
+    <li>DSA and ECDSA produce shorter signatures than RSA, but DSA verification is slower.</li>
+    <li>ECDSA (Elliptic Curve DSA) is increasingly preferred — same security with much shorter keys.</li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  CHAPTER 11 — HASH FUNCTIONS                -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="section" id="hash">
+  <div class="section-header">
+    <span class="ch-label">Chapter 11</span>
+    <h2>Hash Functions</h2>
+  </div>
+
+  <p class="lead">A hash function maps an arbitrary-length input to a fixed-length output (the "digest" or "fingerprint"). Hash functions are keyless, deterministic, and one-way — the foundation of digital signatures, MACs, password storage, and data integrity checks.</p>
+
+  <h3 class="sub">Why Do We Need Hash Functions?</h3>
+  <p class="body">Signing a long message directly (block by block) creates three serious problems:</p>
+  <div class="cards cols-3 fade-in">
+    <div class="card accent-red">
+      <h4>Problem 1: High Computational Load</h4>
+      <p>Asymmetric operations on each block of a large file would take prohibitively long — minutes or hours.</p>
+    </div>
+    <div class="card accent-amber">
+      <h4>Problem 2: Message Overhead</h4>
+      <p>Each block produces a separate signature, so the signature is as large as the message itself.</p>
+    </div>
+    <div class="card accent-purple">
+      <h4>Problem 3: Security Limitations</h4>
+      <p>Block-by-block signing leaks structure and enables substitution attacks on individual blocks.</p>
+    </div>
+  </div>
+  <p class="body">The <strong class="hl">solution</strong>: hash the entire message to a short fixed-size digest (e.g. 256 bits), then sign only the digest with the asymmetric algorithm.</p>
+
+  <div class="diagram-box fade-in">
+    <svg width="100%" viewBox="0 0 820 180" role="img">
+      <title>Hash Function Basic Behavior</title>
+      <desc>Three different messages each produce unique fixed-size hash values through the hash function h.</desc>
+      <defs>
+        <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9aa0ab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Message 1 -->
+      <rect x="10" y="20" width="250" height="36" rx="5" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="135" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#9aa0ab">"I am not a crook."</text>
+      <line x1="260" y1="38" x2="330" y2="60" stroke="#9aa0ab" stroke-width="0.9" marker-end="url(#arr4)"/>
+
+      <!-- Message 2 -->
+      <rect x="10" y="72" width="250" height="36" rx="5" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="135" y="94" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#9aa0ab">"I am not a cook."</text>
+      <line x1="260" y1="90" x2="330" y2="90" stroke="#9aa0ab" stroke-width="0.9" marker-end="url(#arr4)"/>
+
+      <!-- Message 3 -->
+      <rect x="10" y="124" width="250" height="36" rx="5" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="135" y="146" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9aa0ab">"Alice was beginning to get very tired..."</text>
+      <line x1="260" y1="142" x2="330" y2="118" stroke="#9aa0ab" stroke-width="0.9" marker-end="url(#arr4)"/>
+
+      <!-- Hash function box -->
+      <polygon points="330,55 400,55 420,90 400,125 330,125 350,90" fill="#151719" stroke="#4f9cf9" stroke-width="1.2"/>
+      <text x="375" y="86" text-anchor="middle" font-family="Playfair Display" font-size="18" fill="#4f9cf9" font-weight="700">h</text>
+
+      <!-- Output arrows -->
+      <line x1="420" y1="68" x2="480" y2="40" stroke="#9aa0ab" stroke-width="0.9" marker-end="url(#arr4)"/>
+      <line x1="420" y1="90" x2="480" y2="90" stroke="#9aa0ab" stroke-width="0.9" marker-end="url(#arr4)"/>
+      <line x1="420" y1="112" x2="480" y2="142" stroke="#9aa0ab" stroke-width="0.9" marker-end="url(#arr4)"/>
+
+      <!-- Hash outputs -->
+      <rect x="480" y="20" width="180" height="36" rx="5" fill="#151719" stroke="#7bc8a4" stroke-width="1"/>
+      <text x="570" y="34" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">Digest</text>
+      <text x="570" y="48" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#7bc8a4">FB93E283...</text>
+
+      <rect x="480" y="72" width="180" height="36" rx="5" fill="#151719" stroke="#7bc8a4" stroke-width="1"/>
+      <text x="570" y="86" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">Digest</text>
+      <text x="570" y="100" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#7bc8a4">A3F4439B...</text>
+
+      <rect x="480" y="124" width="180" height="36" rx="5" fill="#151719" stroke="#7bc8a4" stroke-width="1"/>
+      <text x="570" y="138" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">Digest</text>
+      <text x="570" y="152" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#7bc8a4">DFDC349A...</text>
+    </svg>
+    <div class="caption">Even a single character difference ("crook" vs "cook") produces a completely different hash — the avalanche effect.</div>
+  </div>
+
+  <h3 class="sub">Security Properties of Hash Functions</h3>
+  <div class="cards cols-3 fade-in">
+    <div class="card accent-blue">
+      <div class="card-icon">🔁</div>
+      <h4>Preimage Resistance (One-Way)</h4>
+      <p>Given a hash value z, it is computationally infeasible to find any x such that h(x) = z. The function cannot be inverted.</p>
+    </div>
+    <div class="card accent-amber">
+      <div class="card-icon">🔂</div>
+      <h4>Second Preimage Resistance</h4>
+      <p>Given an input x₁ and its hash h(x₁), it is infeasible to find a different x₂ such that h(x₁) = h(x₂).</p>
+    </div>
+    <div class="card accent-purple">
+      <div class="card-icon">💥</div>
+      <h4>Collision Resistance</h4>
+      <p>It is infeasible to find any pair (x₁ ≠ x₂) such that h(x₁) = h(x₂). Stronger than second preimage resistance.</p>
+    </div>
+  </div>
+
+  <p class="body">Additionally, all good hash functions are <strong class="hl">deterministic</strong> (same input always gives same output) and exhibit the <strong class="hl">avalanche effect</strong> (a 1-bit change in input drastically changes the output).</p>
+
+  <h3 class="sub">The Merkle–Damgård Construction</h3>
+  <p class="body">Most classical hash functions (MD5, SHA-1, SHA-2) use this iterated construction to process arbitrary-length messages using a fixed-size <strong class="hl">compression function</strong>.</p>
+
+  <div class="diagram-box fade-in">
+    <svg width="100%" viewBox="0 0 820 200" role="img">
+      <title>Merkle-Damgård Construction</title>
+      <desc>Message is split into blocks x1 through xn. Each block feeds into the compression function along with the previous state, producing the final hash value.</desc>
+      <defs>
+        <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9aa0ab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Message blocks row -->
+      <text x="30" y="28" font-family="IBM Plex Mono" font-size="10" fill="#6b717c">x = x₁ x₂ … xₙ  (message split into 512-bit blocks + padding)</text>
+
+      <!-- Blocks -->
+      <rect x="30" y="40" width="80" height="32" rx="5" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="70" y="60" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e8eaed">x₁</text>
+      <rect x="160" y="40" width="80" height="32" rx="5" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="200" y="60" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e8eaed">x₂</text>
+      <text x="295" y="60" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" fill="#353a41">…</text>
+      <rect x="330" y="40" width="80" height="32" rx="5" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="370" y="60" text-anchor="middle" font-family="IBM Plex Mono" font-size="11" fill="#e8eaed">xₙ</text>
+
+      <!-- IV / H0 -->
+      <rect x="30" y="110" width="80" height="32" rx="5" fill="#151719" stroke="#f5a623" stroke-width="1"/>
+      <text x="70" y="124" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#f5a623">IV = H₀</text>
+      <text x="70" y="136" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">(fixed)</text>
+
+      <!-- Compression functions -->
+      <!-- CF1 -->
+      <line x1="70" y1="72" x2="118" y2="115" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr5)"/>
+      <line x1="70" y1="142" x2="118" y2="142" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr5)"/>
+      <polygon points="118,108 168,108 185,130 168,155 118,155 135,130" fill="#1c1f23" stroke="#4f9cf9" stroke-width="1"/>
+      <text x="152" y="134" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">CF</text>
+      <line x1="185" y1="130" x2="240" y2="130" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr5)"/>
+      <text x="212" y="124" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9aa0ab">H₁</text>
+
+      <!-- CF2 -->
+      <line x1="200" y1="72" x2="248" y2="115" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr5)"/>
+      <polygon points="240,108 290,108 307,130 290,155 240,155 257,130" fill="#1c1f23" stroke="#4f9cf9" stroke-width="1"/>
+      <text x="274" y="134" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">CF</text>
+      <line x1="307" y1="130" x2="365" y2="130" stroke="#9aa0ab" stroke-width="0.8" stroke-dasharray="4 3" marker-end="url(#arr5)"/>
+      <text x="340" y="124" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9aa0ab">H₂</text>
+
+      <!-- CFn -->
+      <line x1="370" y1="72" x2="418" y2="115" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr5)"/>
+      <line x1="365" y1="130" x2="410" y2="130" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr5)"/>
+      <polygon points="410,108 460,108 477,130 460,155 410,155 427,130" fill="#1c1f23" stroke="#4f9cf9" stroke-width="1"/>
+      <text x="444" y="134" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4f9cf9">CF</text>
+
+      <!-- Final output -->
+      <line x1="477" y1="130" x2="540" y2="130" stroke="#9aa0ab" stroke-width="1" marker-end="url(#arr5)"/>
+      <rect x="540" y="110" width="140" height="40" rx="6" fill="#151719" stroke="#7bc8a4" stroke-width="1.5"/>
+      <text x="610" y="128" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#7bc8a4">h(x) = Hₙ</text>
+      <text x="610" y="143" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">Final hash value</text>
+    </svg>
+    <div class="caption">Merkle–Damgård: message is padded to a multiple of 512 bits, split into blocks, and fed into the compression function sequentially. The final state is the hash.</div>
+  </div>
+
+  <h3 class="sub">SHA-1 — Internal Structure</h3>
+  <p class="body">SHA-1 is a <strong class="hl">160-bit hash</strong> based on Merkle–Damgård. It processes messages in 512-bit blocks, using a compression function with <strong class="hl">80 rounds</strong> divided into 4 stages of 20 rounds each.</p>
+
+  <div class="cards cols-2 fade-in">
+    <div class="card">
+      <h4>SHA-1 Parameters</h4>
+      <ul style="font-size:13.5px; color:var(--text2); padding-left:18px; line-height:2.1;">
+        <li>Output size: <strong class="hl">160 bits</strong></li>
+        <li>Block size: <strong class="hl">512 bits</strong></li>
+        <li>Max message length: 2⁶⁴ bits</li>
+        <li>Rounds: 80 (4 stages × 20)</li>
+        <li>Working registers: A, B, C, D, E (32 bits each)</li>
+        <li>Message schedule: W₀–W₇₉ (32-bit words)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>SHA-1 Padding</h4>
+      <p style="font-size:13.5px; color:var(--text2); line-height:1.8; margin-bottom:12px;">Before hashing, the message is padded to a multiple of 512 bits:</p>
+      <ol style="font-size:13px; color:var(--text2); padding-left:18px; line-height:2;">
+        <li>Append a single '1' bit</li>
+        <li>Append '0' bits until length ≡ 448 mod 512</li>
+        <li>Append original message length as 64-bit integer</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="diagram-box fade-in">
+    <svg width="100%" viewBox="0 0 820 280" role="img">
+      <title>SHA-1 Compression Function — 4 Stages</title>
+      <desc>Shows the SHA-1 compression function processing a message block xi through 4 stages of 20 rounds each, using working registers A through E.</desc>
+      <defs>
+        <marker id="arr6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#9aa0ab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Previous state Hi-1 -->
+      <rect x="60" y="15" width="280" height="32" rx="5" fill="#151719" stroke="#f5a623" stroke-width="1"/>
+      <text x="200" y="35" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#f5a623">H_{i−1}  (160 bits = A|B|C|D|E)</text>
+
+      <!-- Registers -->
+      <text x="60" y="72" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">A</text>
+      <text x="100" y="72" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">B</text>
+      <text x="140" y="72" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">C</text>
+      <text x="180" y="72" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">D</text>
+      <text x="220" y="72" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">E</text>
+      <rect x="48" y="76" width="30" height="22" rx="3" fill="#1c1f23" stroke="#353a41"/>
+      <rect x="88" y="76" width="30" height="22" rx="3" fill="#1c1f23" stroke="#353a41"/>
+      <rect x="128" y="76" width="30" height="22" rx="3" fill="#1c1f23" stroke="#353a41"/>
+      <rect x="168" y="76" width="30" height="22" rx="3" fill="#1c1f23" stroke="#353a41"/>
+      <rect x="208" y="76" width="30" height="22" rx="3" fill="#1c1f23" stroke="#353a41"/>
+
+      <!-- Stage 1 -->
+      <rect x="35" y="115" width="265" height="38" rx="6" fill="#1a1f2e" stroke="#4f9cf9" stroke-width="1"/>
+      <text x="168" y="132" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#4f9cf9">Stage 1 — 20 rounds</text>
+      <text x="168" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">f₁(B,C,D), K₁=5A827999, W₀…₁₉</text>
+
+      <!-- Stage 2 -->
+      <rect x="35" y="163" width="265" height="38" rx="6" fill="#1a2a1a" stroke="#7bc8a4" stroke-width="1"/>
+      <text x="168" y="180" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#7bc8a4">Stage 2 — 20 rounds</text>
+      <text x="168" y="193" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">f₂(B,C,D), K₂=6ED9EBA1, W₂₀…₃₉</text>
+
+      <!-- Stage 3 -->
+      <rect x="35" y="211" width="265" height="38" rx="6" fill="#231e1a" stroke="#f5a623" stroke-width="1"/>
+      <text x="168" y="228" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#f5a623">Stage 3 — 20 rounds</text>
+      <text x="168" y="241" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">f₃(B,C,D), K₃=8F1BBCDC, W₄₀…₅₉</text>
+
+      <!-- Stage 4 -->
+      <rect x="35" y="259" width="265" height="38" rx="6" fill="#211a2a" stroke="#b07fe6" stroke-width="1"/>
+      <text x="168" y="276" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#b07fe6">Stage 4 — 20 rounds</text>
+
+      <!-- Message xi and schedule -->
+      <rect x="420" y="15" width="110" height="32" rx="5" fill="#1c1f23" stroke="#2a2d32"/>
+      <text x="475" y="35" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#9aa0ab">Block xᵢ (512 bits)</text>
+      <line x1="475" y1="47" x2="475" y2="75" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr6)"/>
+      <rect x="420" y="75" width="110" height="40" rx="5" fill="#1c1f23" stroke="#353a41"/>
+      <text x="475" y="91" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9aa0ab">Message</text>
+      <text x="475" y="105" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#9aa0ab">Schedule</text>
+
+      <!-- W words -->
+      <text x="555" y="95" font-family="IBM Plex Mono" font-size="9" fill="#6b717c">W₀…W₇₉</text>
+      <line x1="555" y1="98" x2="620" y2="98" stroke="#353a41" stroke-width="0.8" stroke-dasharray="3 3"/>
+
+      <!-- Addition mod 2^32 -->
+      <rect x="420" y="220" width="260" height="36" rx="6" fill="#1c1f23" stroke="#353a41"/>
+      <text x="550" y="242" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#9aa0ab">+ (addition mod 2³²)</text>
+
+      <!-- Final Hi -->
+      <rect x="420" y="270" width="260" height="30" rx="5" fill="#151719" stroke="#7bc8a4" stroke-width="1.2"/>
+      <text x="550" y="289" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#7bc8a4">Hᵢ  (new 160-bit state)</text>
+
+      <!-- Arrows stages -->
+      <line x1="200" y1="98" x2="200" y2="115" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr6)"/>
+      <line x1="200" y1="153" x2="200" y2="163" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr6)"/>
+      <line x1="200" y1="201" x2="200" y2="211" stroke="#9aa0ab" stroke-width="0.8" marker-end="url(#arr6)"/>
+    </svg>
+    <div class="caption">SHA-1 compression function: each 512-bit message block passes through 4 stages. The final state is added to the input state (Davies–Meyer feedforward).</div>
+  </div>
+
+  <!-- Hash Demo -->
+  <h3 class="sub">Hash Function — Live Demo</h3>
+  <div class="interactive-wrap fade-in">
+    <h4>🔍 Simulated Hash Visualization</h4>
+    <p style="font-size:13px; color:var(--text2); margin-bottom:14px;">Type any message below. The "digest" updates instantly — notice how even tiny changes completely alter the output (avalanche effect).</p>
+    <textarea class="hash-input" id="hash-input" placeholder="Type your message here...">I am not a crook.</textarea>
+    <div class="hash-demo-output" id="hash-output">
+      <div class="hash-label">SHA-256 (simulated)</div>
+      <div class="hash-val" id="hash-val">Computing…</div>
+      <div class="hash-label" style="margin-top:10px">Bit length of input</div>
+      <div class="hash-val" id="hash-bits">—</div>
+    </div>
+    <p style="font-size:11px; color:var(--text3); margin-top:8px;">Note: Uses a deterministic pseudo-hash for demonstration. Real SHA-256 requires the Web Crypto API.</p>
+  </div>
+
+  <h3 class="sub">Families of Hash Functions</h3>
+  <div class="tbl-wrap fade-in">
+    <table>
+      <thead><tr><th>Family</th><th>Examples</th><th>Output (bits)</th><th>Construction</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>SHA-1</td>
+          <td>SHA-1</td>
+          <td>160</td>
+          <td>Merkle–Damgård</td>
+          <td><span class="badge badge-broken">Broken</span></td>
+        </tr>
+        <tr>
+          <td>SHA-2</td>
+          <td>SHA-256, SHA-512</td>
+          <td>224–512</td>
+          <td>Merkle–Damgård</td>
+          <td><span class="badge badge-secure">Secure</span></td>
+        </tr>
+        <tr>
+          <td>SHA-3</td>
+          <td>SHA3-256, SHAKE128</td>
+          <td>variable</td>
+          <td>Sponge (Keccak)</td>
+          <td><span class="badge badge-secure">Secure</span></td>
+        </tr>
+        <tr>
+          <td>MD family</td>
+          <td>MD4, MD5</td>
+          <td>128</td>
+          <td>Merkle–Damgård</td>
+          <td><span class="badge badge-broken">Broken</span></td>
+        </tr>
+        <tr>
+          <td>BLAKE</td>
+          <td>BLAKE2b, BLAKE3</td>
+          <td>variable</td>
+          <td>HAIFA</td>
+          <td><span class="badge badge-secure">Secure</span></td>
+        </tr>
+        <tr>
+          <td>Skein</td>
+          <td>Skein-512</td>
+          <td>variable</td>
+          <td>Unique Block Iteration</td>
+          <td><span class="badge badge-warn">Less common</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">SHA-3 and the Sponge Construction</h3>
+  <p class="body">SHA-3 (Keccak) uses a fundamentally different design: the <strong class="hl">sponge construction</strong>, selected as the winner of the NIST hash function competition. It is not vulnerable to length-extension attacks that affect Merkle–Damgård designs.</p>
+
+  <div class="cards cols-2 fade-in">
+    <div class="card accent-purple">
+      <h4>Absorbing Phase (Input)</h4>
+      <p>Message blocks are XOR'd into a state array and transformed by the permutation function f. The "rate" r bits are updated; the "capacity" c bits provide security margin.</p>
+    </div>
+    <div class="card accent-green">
+      <h4>Squeezing Phase (Output)</h4>
+      <p>Output bits are extracted from the state in chunks. For XOF (extendable-output functions) like SHAKE128, you can squeeze out any desired length — useful for key derivation.</p>
+    </div>
+  </div>
+
+  <div class="callout info fade-in">
+    <span class="callout-icon">💡</span>
+    <div><strong>Hardware vs Software:</strong> SHA-3 is considerably more efficient in hardware (fast, low energy) — well suited for embedded and IoT devices. In software implementations, SHA-2 is typically faster than SHA-3.</div>
+  </div>
+
+  <h3 class="sub">Minimum Output Length for Security</h3>
+  <div class="cards cols-2 fade-in">
+    <div class="card accent-red">
+      <h4>Collision Attack (Birthday Bound)</h4>
+      <p>Finding any collision in a hash with n-bit output requires only ~2<sup>n/2</sup> operations. For n=160 (SHA-1): 2⁸⁰ operations — now feasible. <strong class="hl">Minimum: 256 bits</strong> for collision resistance.</p>
+    </div>
+    <div class="card accent-amber">
+      <h4>Preimage Attack</h4>
+      <p>Reversing a hash with n-bit output requires ~2ⁿ operations. For n=160: 2¹⁶⁰ — still infeasible. <strong class="hl">Minimum: 128 bits</strong> for preimage resistance.</p>
+    </div>
+  </div>
+
+  <div class="callout danger fade-in">
+    <span class="callout-icon">⛔</span>
+    <div><strong>SHA-1 is broken!</strong> Google's SHAttered attack (2017) found the first SHA-1 collision with about 2⁶³ operations. Do not use SHA-1 for anything security-critical. Use SHA-256 or higher.</div>
+  </div>
+
+  <h3 class="sub">Lessons Learned — Hash Functions</h3>
+  <ul class="lessons-list fade-in">
+    <li>Hash functions are keyless — they provide integrity, not confidentiality.</li>
+    <li>The two main applications are digital signatures and message authentication codes (MACs).</li>
+    <li>The three security requirements are: one-wayness (preimage resistance), second preimage resistance, and collision resistance.</li>
+    <li>SHA-1 is broken and must not be used in new applications.</li>
+    <li>To resist collision attacks, hash output must be at least 256 bits (SHA-256 or better).</li>
+    <li>SHA-2 and SHA-3 are both considered secure with no known practical attacks.</li>
+    <li>SHA-3's sponge construction is immune to length-extension attacks; SHA-2 is not.</li>
+    <li>In software SHA-2 is faster; in hardware SHA-3 is more energy-efficient.</li>
+  </ul>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Cryptography Study Notes · NMU Faculty of Computer Science &amp; Engineering · Dr. Ibrahim Attiya · © 2026</p>
+  <p style="margin-top:6px">Chapters 7, 10, 11 · RSA · Digital Signatures · Hash Functions</p>
+</footer>
+
+<script>
+/* ===== MODULAR EXPONENTIATION ===== */
+function modpow(base, exp, mod) {
+  if (mod === 1) return 0;
+  let result = 1;
+  base = ((base % mod) + mod) % mod;
+  while (exp > 0) {
+    if (exp & 1) result = (result * base) % mod;
+    exp >>= 1;
+    base = (base * base) % mod;
+  }
+  return result;
+}
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function isPrime(n) {
+  if (n < 2) return false;
+  for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+  return true;
+}
+
+function modInverse(a, m) {
+  let [old_r, r] = [a, m], [old_s, s] = [1, 0];
+  while (r !== 0) {
+    const q = Math.floor(old_r / r);
+    [old_r, r] = [r, old_r - q * r];
+    [old_s, s] = [s, old_s - q * s];
+  }
+  return ((old_s % m) + m) % m;
+}
+
+/* ===== RSA CALCULATOR ===== */
+function calcRSA() {
+  const p = parseInt(document.getElementById('rsa-p').value);
+  const q = parseInt(document.getElementById('rsa-q').value);
+  const e = parseInt(document.getElementById('rsa-e').value);
+  const x = parseInt(document.getElementById('rsa-x').value);
+  const el = document.getElementById('rsa-result');
+
+  if (!isPrime(p)) { el.innerHTML = `<span style="color:var(--accent4)">Error: p = ${p} is not prime.</span>`; return; }
+  if (!isPrime(q)) { el.innerHTML = `<span style="color:var(--accent4)">Error: q = ${q} is not prime.</span>`; return; }
+  if (p === q) { el.innerHTML = `<span style="color:var(--accent4)">Error: p and q must be different primes.</span>`; return; }
+
+  const n = p * q;
+  const phi = (p - 1) * (q - 1);
+
+  if (gcd(e, phi) !== 1) { el.innerHTML = `<span style="color:var(--accent4)">Error: gcd(e, φ(n)) = gcd(${e}, ${phi}) ≠ 1. Choose different e.</span>`; return; }
+  if (x >= n) { el.innerHTML = `<span style="color:var(--accent4)">Error: message x = ${x} must be less than n = ${n}.</span>`; return; }
+
+  const d = modInverse(e, phi);
+  const y = modpow(x, e, n);
+  const x2 = modpow(y, d, n);
+
+  el.innerHTML = `
+<div style="line-height:2.1; font-size:12px">
+<span style="color:var(--accent3)">Key Generation:</span><br>
+&nbsp;n = p × q = ${p} × ${q} = <span style="color:var(--text)">${n}</span><br>
+&nbsp;φ(n) = (p−1)(q−1) = ${p-1} × ${q-1} = <span style="color:var(--text)">${phi}</span><br>
+&nbsp;gcd(e=<span style="color:var(--accent)">${e}</span>, φ(n)=${phi}) = ${gcd(e,phi)} ✓<br>
+&nbsp;d = e⁻¹ mod φ(n) = ${e}⁻¹ mod ${phi} = <span style="color:var(--text)">${d}</span><br>
+&nbsp;k_pub = (n=${n}, e=${e}) &nbsp;|&nbsp; k_pr = (d=${d})<br><br>
+<span style="color:var(--accent)">Encryption:</span> y = x<sup>e</sup> mod n = ${x}<sup>${e}</sup> mod ${n} = <span style="color:var(--gold)">${y}</span><br>
+<span style="color:var(--accent2)">Decryption:</span> x = y<sup>d</sup> mod n = ${y}<sup>${d}</sup> mod ${n} = <span style="color:var(--gold)">${x2}</span><br>
+${x2 === x ? '<span style="color:var(--accent2)">✓ Decryption successful — x recovered correctly!</span>' : '<span style="color:var(--accent4)">✗ Mismatch — check parameters.</span>'}
+</div>`;
+}
+
+/* ===== RSA SIGNATURE ===== */
+function calcSig() {
+  const p = parseInt(document.getElementById('sig-p').value);
+  const q = parseInt(document.getElementById('sig-q').value);
+  const e = parseInt(document.getElementById('sig-e').value);
+  const x = parseInt(document.getElementById('sig-x').value);
+  const el = document.getElementById('sig-result');
+
+  if (!isPrime(p) || !isPrime(q) || p === q) { el.innerHTML = `<span style="color:var(--accent4)">Error: p and q must be distinct primes.</span>`; return; }
+  const n = p * q;
+  const phi = (p-1)*(q-1);
+  if (gcd(e, phi) !== 1) { el.innerHTML = `<span style="color:var(--accent4)">Error: gcd(e, φ(n)) ≠ 1. Choose different e.</span>`; return; }
+  if (x >= n) { el.innerHTML = `<span style="color:var(--accent4)">Error: message x must be < n = ${n}.</span>`; return; }
+
+  const d = modInverse(e, phi);
+  const s = modpow(x, d, n);
+  const xPrime = modpow(s, e, n);
+  const valid = xPrime === x;
+
+  el.innerHTML = `
+<div style="line-height:2.1; font-size:12px">
+<span style="color:var(--accent3)">Setup:</span> n=${n}, φ(n)=${phi}, e=${e}, d=${d}<br>
+&nbsp;k_pub=(${n},${e}) &nbsp;|&nbsp; k_pr=(${d})<br><br>
+<span style="color:var(--accent)">Signing (Bob):</span><br>
+&nbsp;s = sig_kpr(x) = x<sup>d</sup> mod n = ${x}<sup>${d}</sup> mod ${n} = <span style="color:var(--gold)">${s}</span><br>
+&nbsp;Bob sends (x=${x}, s=${s})<br><br>
+<span style="color:var(--accent2)">Verification (Alice):</span><br>
+&nbsp;x' = ver_kpub(s) = s<sup>e</sup> mod n = ${s}<sup>${e}</sup> mod ${n} = <span style="color:var(--gold)">${xPrime}</span><br>
+&nbsp;x' = ${xPrime} ${valid ? '==' : '≠'} x = ${x}<br>
+${valid ? '<span style="color:var(--accent2)">✓ VALID SIGNATURE — message is authentic!</span>' : '<span style="color:var(--accent4)">✗ INVALID — signature does not match.</span>'}
+</div>`;
+}
+
+/* ===== SIMULATED HASH ===== */
+function pseudoHash(str) {
+  /* Deterministic pseudo-SHA256-like: produces 64 hex chars from a string */
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a;
+  let h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const encode = s => {
+    let r = [];
+    for (let i = 0; i < s.length; i++) { let c = s.charCodeAt(i); if(c<128)r.push(c); else if(c<2048)r.push(192|(c>>6),128|(c&63)); else r.push(224|(c>>12),128|((c>>6)&63),128|(c&63)); }
+    return r;
+  };
+  const bytes = encode(str);
+  const rot32 = (x,n) => (x>>>n)|(x<<(32-n));
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const pad = [...bytes, 0x80];
+  while ((pad.length % 64) !== 56) pad.push(0);
+  const bits = bytes.length * 8;
+  for (let i = 7; i >= 0; i--) pad.push((bits / Math.pow(2,i*8)) & 0xff);
+  for (let chunk = 0; chunk < pad.length; chunk += 64) {
+    const w = new Uint32Array(64);
+    for (let i = 0; i < 16; i++) w[i] = (pad[chunk+i*4]<<24)|(pad[chunk+i*4+1]<<16)|(pad[chunk+i*4+2]<<8)|pad[chunk+i*4+3];
+    for (let i = 16; i < 64; i++) { const s0=(rot32(w[i-15],7)^rot32(w[i-15],18)^(w[i-15]>>>3))|0; const s1=(rot32(w[i-2],17)^rot32(w[i-2],19)^(w[i-2]>>>10))|0; w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+    let [a,b,c,d,e,f,g,h]=[h0,h1,h2,h3,h4,h5,h6,h7];
+    for (let i = 0; i < 64; i++) {
+      const S1=(rot32(e,6)^rot32(e,11)^rot32(e,25))|0;
+      const ch=((e&f)^(~e&g))|0;
+      const temp1=(h+S1+ch+K[i]+w[i])|0;
+      const S0=(rot32(a,2)^rot32(a,13)^rot32(a,22))|0;
+      const maj=((a&b)^(a&c)^(b&c))|0;
+      const temp2=(S0+maj)|0;
+      h=g;g=f;f=e;e=(d+temp1)|0;d=c;c=b;b=a;a=(temp1+temp2)|0;
+    }
+    h0=(h0+a)|0;h1=(h1+b)|0;h2=(h2+c)|0;h3=(h3+d)|0;h4=(h4+e)|0;h5=(h5+f)|0;h6=(h6+g)|0;h7=(h7+h)|0;
+  }
+  return [h0,h1,h2,h3,h4,h5,h6,h7].map(v=>((v>>>0).toString(16).padStart(8,'0'))).join('');
+}
+
+const hashInput = document.getElementById('hash-input');
+const hashVal   = document.getElementById('hash-val');
+const hashBits  = document.getElementById('hash-bits');
+let prevHash = '';
+function updateHash() {
+  const val = hashInput.value;
+  const h = pseudoHash(val);
+  const changed = prevHash && h !== prevHash;
+  hashVal.textContent = h;
+  hashVal.className = changed ? 'hash-val changed' : 'hash-val';
+  hashBits.textContent = `${new TextEncoder().encode(val).length * 8} bits → ${h.length * 4} bits`;
+  prevHash = h;
+}
+hashInput.addEventListener('input', updateHash);
+updateHash();
+
+/* ===== NAV ACTIVE ===== */
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('nav a[href^="#"]');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const id = e.target.id;
+      const link = document.querySelector(`nav a[href="#${id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+
+/* ===== FADE IN ===== */
+const fadeObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.05 });
+document.querySelectorAll('.fade-in').forEach(el => fadeObs.observe(el));
+</script>
+</body>
+</html>
